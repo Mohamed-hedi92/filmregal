@@ -1,0 +1,39 @@
+# Ganze Anwendung starten:  docker compose up --build
+# Danach http://localhost:3000 öffnen.
+# Die Zugangsdaten sind nur für die lokale Entwicklung gedacht.
+
+services:
+  mongodb:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://admin:password@mongodb:27017/my-mongodb?authSource=admin
+      MONGO_DB: my-mongodb
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    # Port 3000 ist im Backend als erlaubte Herkunft (CORS) eingetragen.
+    ports:
+      - "127.0.0.1:3000:80"
+
+volumes:
+  mongo_data:

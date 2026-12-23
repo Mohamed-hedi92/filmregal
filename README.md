@@ -65,8 +65,11 @@ npm run dev
 ### Option 2: Docker Compose
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
+
+Then open http://localhost:3000. The API is available at http://localhost:8081/movies.
+`docker compose down` stops the app, `docker compose down -v` also deletes the data.
 
 ### Option 3: Kubernetes (Minikube)
 
