@@ -3,6 +3,9 @@
 Eine Web-App für die eigene Filmsammlung mit Quarkus, MongoDB und React. Die Filme stehen nach
 Kategorie sortiert im Regal.
 
+**[Live-Demo öffnen](https://filmregal-demo.onrender.com/)** (nach einer Pause braucht der kostenlose Server etwa
+eine Minute zum Aufwachen) · [API ausprobieren](https://filmregal-demo.onrender.com/q/swagger-ui/)
+
 ![Filmregal mit sechs Filmen](docs/screenshot.png)
 
 ## Funktionen
