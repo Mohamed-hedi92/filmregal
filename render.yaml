@@ -1,0 +1,10 @@
+# Live-Demo auf Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: filmregal-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /

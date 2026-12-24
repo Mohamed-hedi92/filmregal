@@ -1,57 +1,60 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import type { Movie, MovieCreate } from '../types/Movie';
 
 interface MovieFormProps {
-  movie?: Movie | null;
-  onSubmit: (data: MovieCreate) => void;
-  onCancel?: () => void;
+  movie: Movie | null;
+  categories: string[];
+  onSubmit: (data: MovieCreate) => Promise<boolean>;
+  onCancel: () => void;
 }
 
-export default function MovieForm({ movie, onSubmit, onCancel }: MovieFormProps) {
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('');
-  const [duration, setDuration] = useState(0);
+export default function MovieForm({ movie, categories, onSubmit, onCancel }: MovieFormProps) {
+  const [title, setTitle] = useState(movie?.title ?? '');
+  const [category, setCategory] = useState(movie?.category ?? '');
+  const [duration, setDuration] = useState(movie ? String(movie.duration) : '');
+  const [saving, setSaving] = useState(false);
+  const titleInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (movie) {
-      setTitle(movie.title);
-      setCategory(movie.category);
-      setDuration(movie.duration);
-    } else {
-      setTitle('');
-      setCategory('');
-      setDuration(0);
-    }
+    if (movie) titleInput.current?.focus();
   }, [movie]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    onSubmit({ title, category, duration });
-    if (!movie) {
+    setSaving(true);
+    const saved = await onSubmit({ title, category, duration: Number(duration) });
+    setSaving(false);
+    if (saved && !movie) {
       setTitle('');
       setCategory('');
-      setDuration(0);
+      setDuration('');
+      titleInput.current?.focus();
     }
   };
 
   return (
-    <form className="movie-form" onSubmit={handleSubmit}>
-      <h2>{movie ? 'Edit Movie' : 'Add New Movie'}</h2>
-      <div className="form-group">
-        <label>Title</label>
-        <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required />
-      </div>
-      <div className="form-group">
-        <label>Category</label>
-        <input type="text" value={category} onChange={(e) => setCategory(e.target.value)} required />
-      </div>
-      <div className="form-group">
-        <label>Duration (min)</label>
-        <input type="number" value={duration} onChange={(e) => setDuration(Number(e.target.value))} required min={1} />
-      </div>
+    <form className="movie-form" onSubmit={handleSubmit} aria-label={movie ? 'Film bearbeiten' : 'Film hinzufügen'}>
+      <label className="wide">
+        Titel
+        <input ref={titleInput} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={100} />
+      </label>
+      <label>
+        Kategorie
+        <input value={category} onChange={(e) => setCategory(e.target.value)} required maxLength={40} list="categories" />
+      </label>
+      <datalist id="categories">
+        {categories.map((c) => <option key={c} value={c} />)}
+      </datalist>
+      <label className="narrow">
+        Minuten
+        <input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} required min={1} max={1000} />
+      </label>
       <div className="form-actions">
-        <button type="submit" className="btn-primary">{movie ? 'Update' : 'Add Movie'}</button>
-        {onCancel && <button type="button" className="btn-cancel" onClick={onCancel}>Cancel</button>}
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {movie ? 'Speichern' : 'Ins Regal stellen'}
+        </button>
+        {movie && <button type="button" onClick={onCancel}>Abbrechen</button>}
       </div>
     </form>
   );

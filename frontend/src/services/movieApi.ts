@@ -1,36 +1,42 @@
 import type { Movie, MovieCreate } from '../types/Movie';
-import { getMovieId } from '../types/Movie';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081/movies';
+const API_URL = import.meta.env.VITE_API_URL || '/movies';
+
+const MESSAGES: Record<number, string> = {
+  400: 'Bitte prüfe die Angaben: Titel, Kategorie und eine Dauer von 1 bis 1000 Minuten.',
+  404: 'Diesen Film gibt es nicht mehr. Lade die Seite neu.',
+  409: 'Dein Regal ist voll. Lösche zuerst einen Film.',
+};
+
+async function request(path = '', method = 'GET', body?: MovieCreate): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(API_URL + path, {
+      method,
+      headers: body && { 'Content-Type': 'application/json' },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Der Server ist nicht erreichbar. Versuch es gleich noch einmal.');
+  }
+  if (!response.ok) {
+    throw new Error(MESSAGES[response.status] ?? 'Das hat nicht geklappt. Versuch es gleich noch einmal.');
+  }
+  return response;
+}
 
 export async function fetchMovies(): Promise<Movie[]> {
-  const res = await fetch(API_URL);
-  if (!res.ok) throw new Error('Failed to fetch movies');
-  return res.json();
+  return (await request()).json();
 }
 
 export async function createMovie(movie: MovieCreate): Promise<Movie> {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(movie),
-  });
-  if (!res.ok) throw new Error('Failed to create movie');
-  return res.json();
+  return (await request('', 'POST', movie)).json();
 }
 
-export async function updateMovie(movie: Movie): Promise<Movie> {
-  const id = getMovieId(movie);
-  const res = await fetch(API_URL + '/' + id, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: movie.title, category: movie.category, duration: movie.duration }),
-  });
-  if (!res.ok) throw new Error('Failed to update movie');
-  return res.json();
+export async function updateMovie(id: string, movie: MovieCreate): Promise<Movie> {
+  return (await request('/' + id, 'PUT', movie)).json();
 }
 
 export async function deleteMovie(id: string): Promise<void> {
-  const res = await fetch(API_URL + '/' + id, { method: 'DELETE' });
-  if (!res.ok) throw new Error('Failed to delete movie');
+  await request('/' + id, 'DELETE');
 }

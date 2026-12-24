@@ -72,7 +72,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: TypeScript check
         run: npx tsc --noEmit
@@ -114,6 +114,15 @@ jobs:
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build live demo image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./demo/Dockerfile
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max

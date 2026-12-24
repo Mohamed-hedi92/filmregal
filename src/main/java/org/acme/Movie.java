@@ -1,11 +1,15 @@
 package org.acme;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.quarkus.mongodb.panache.PanacheMongoEntity;
 import io.quarkus.mongodb.panache.common.MongoEntity;
-import org.bson.types.ObjectId;
 
 @MongoEntity(collection = "movies")
 public class Movie extends PanacheMongoEntity {
+
+    /** Kennung des Besuchers, dem der Film gehört. Sie verlässt den Server nie. */
+    @JsonIgnore
+    public String visitor;
 
     public String title;
     public String category;
@@ -14,7 +18,8 @@ public class Movie extends PanacheMongoEntity {
     public Movie() {
     }
 
-    public Movie(String title, String category, int duration) {
+    public Movie(String visitor, String title, String category, int duration) {
+        this.visitor = visitor;
         this.title = title;
         this.category = category;
         this.duration = duration;

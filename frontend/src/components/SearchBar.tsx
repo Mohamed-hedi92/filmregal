@@ -5,13 +5,13 @@ interface SearchBarProps {
 
 export default function SearchBar({ value, onChange }: SearchBarProps) {
   return (
-    <div className="search-bar">
-      <input
-        type="text"
-        placeholder="Search by title or category..."
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </div>
+    <input
+      className="search"
+      type="search"
+      placeholder="Titel oder Kategorie suchen"
+      aria-label="Titel oder Kategorie suchen"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
   );
 }

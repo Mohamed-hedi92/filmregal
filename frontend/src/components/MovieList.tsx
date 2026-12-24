@@ -1,26 +1,36 @@
 import type { Movie } from '../types/Movie';
-import { getMovieId } from '../types/Movie';
 
 interface MovieListProps {
   movies: Movie[];
   onEdit: (movie: Movie) => void;
-  onDelete: (id: string) => void;
+  onDelete: (movie: Movie) => void;
+}
+
+const COVERS = 6;
+
+/** Gleiche Kategorie, gleiche Farbe: Die Farbe hängt nur vom Namen ab. */
+function coverOf(category: string): number {
+  return [...category].reduce((hash, char) => (hash * 7 + char.charCodeAt(0)) % 9973, 0) % COVERS;
 }
 
 export default function MovieList({ movies, onEdit, onDelete }: MovieListProps) {
-  return (
-    <div className="movie-grid">
-      {movies.map((movie) => (
-        <div key={getMovieId(movie)} className="movie-card">
-          <h3>{movie.title}</h3>
-          <p><strong>Category:</strong> {movie.category}</p>
-          <p><strong>Duration:</strong> {movie.duration} min</p>
-          <div className="card-actions">
-            <button className="btn-edit" onClick={() => onEdit(movie)}>Edit</button>
-            <button className="btn-delete" onClick={() => onDelete(getMovieId(movie))}>Delete</button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  const categories = [...new Set(movies.map((m) => m.category))].sort((a, b) => a.localeCompare(b, 'de'));
+
+  return categories.map((category) => (
+    <section key={category} className="shelf">
+      <h2>{category}</h2>
+      <ul>
+        {movies.filter((m) => m.category === category).map((movie) => (
+          <li key={movie.id} className={`movie cover-${coverOf(category)}`}>
+            <h3>{movie.title}</h3>
+            <p>{movie.duration} Min.</p>
+            <div className="movie-actions">
+              <button onClick={() => onEdit(movie)} aria-label={`${movie.title} bearbeiten`}>Bearbeiten</button>
+              <button onClick={() => onDelete(movie)} aria-label={`${movie.title} löschen`}>Löschen</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ));
 }
